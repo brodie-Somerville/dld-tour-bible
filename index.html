@@ -72,6 +72,64 @@ function setUser(name){myName=name;localStorage.setItem("dld-user",name);
 const p=me();myGroup=p?p.group:0;localStorage.setItem("dld-group",myGroup);
 $("#picker").classList.add("hidden");render()}
 function updateChip(){const p=me();$("#userChip").textContent=p?p.name.split(" ")[0]+" · G"+p.group:myName==="ALL"?"Vue complète":"Qui suis-je ?"}
+const CITY_TZ={vicence:"Europe/Rome",charleroi:"Europe/Brussels",mamer:"Europe/Luxembourg"};
+function parseTime(t){const m=String(t).match(/(\d{1,2})\s*[h:]\s*(\d{2})?/);return m?{h:+m[1],min:+(m[2]||0)}:null}
+function icsEscape(x){return String(x??"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
+function icsFold(line){const out=[];let cur="";for(const ch of line){if(new TextEncoder().encode(cur+ch).length>73){out.push(cur);cur=" "+ch}else cur+=ch}out.push(cur);return out.join("\r\n")}
+const pad=n=>String(n).padStart(2,"0");
+function dtLocal(date,t){return date.replace(/-/g,"")+"T"+pad(t.h)+pad(t.min)+"00"}
+function addHour(t){const mins=t.h*60+t.min+60;return{h:Math.floor(mins/60)%24,min:mins%60}}
+function slug(x){return String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"appel"}
+function exportEntries(scope){const p=me();const out=[];
+TOUR_DATA.days.forEach(d=>{d.schedule.forEach((e,i)=>{
+let include=scope==="tout";
+if(scope==="mon"&&p)include=appliesTo(e,p);
+if(scope==="groupe"&&myGroup)include=TOUR_DATA.personnel.filter(x=>x.group===myGroup).some(x=>appliesTo(e,x));
+if(include)out.push({d,e,i})})});
+return out}
+function buildICS(scope){const p=me();
+const tzBlock=tz=>["BEGIN:VTIMEZONE","TZID:"+tz,"BEGIN:DAYLIGHT","TZOFFSETFROM:+0100","TZOFFSETTO:+0200","TZNAME:CEST","DTSTART:19700329T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU","END:DAYLIGHT","BEGIN:STANDARD","TZOFFSETFROM:+0200","TZOFFSETTO:+0100","TZNAME:CET","DTSTART:19701025T030000","RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU","END:STANDARD","END:VTIMEZONE"];
+const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//DLD//Tournee Europe 2027//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH",
+"X-WR-CALNAME:DLD Tournée Europe 2027"+(scope==="mon"&&p?" — "+p.name:scope==="groupe"&&myGroup?" — Groupe "+myGroup:"")];
+[...new Set(Object.values(CITY_TZ))].forEach(tz=>lines.push(...tzBlock(tz)));
+const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+exportEntries(scope).forEach(({d,e,i})=>{const c=city(d.city),tz=CITY_TZ[d.city],t=parseTime(e.time);
+const travelShow=/déplacement|spectacle|représentation/i.test(d.type)||/vol|train|départ|arrivée|spectacle|représentation/i.test(e.activity);
+lines.push("BEGIN:VEVENT",
+"UID:dld-2027-"+d.date+"-"+i+"-"+slug(e.activity)+"@tour-bible.dldanse.com",
+"DTSTAMP:"+stamp,"SEQUENCE:0");
+if(t){lines.push("DTSTART;TZID="+tz+":"+dtLocal(d.date,t),"DTEND;TZID="+tz+":"+dtLocal(d.date,addHour(t)))}
+else{const nd=new Date(d.date+"T12:00:00");nd.setDate(nd.getDate()+1);
+lines.push("DTSTART;VALUE=DATE:"+d.date.replace(/-/g,""),"DTEND;VALUE=DATE:"+nd.toISOString().slice(0,10).replace(/-/g,""))}
+lines.push("SUMMARY:"+icsEscape("DLD · "+e.activity+" ("+c.name+")"),
+"LOCATION:"+icsEscape([e.place&&e.place!=="À confirmer"?e.place:c.venue,c.name+", "+c.country].join(", ")),
+"DESCRIPTION:"+icsEscape(["Qui : "+e.who,"Ville : "+c.name+", "+c.country,"Lieu : "+c.venue+" — "+c.venueAddress,"Hôtel : "+c.hotel+(c.hotelAddress&&c.hotelAddress!=="À confirmer"?" — "+c.hotelAddress:""),t?"":"Heure à confirmer — événement journée entière en attendant.",d.note||""].filter(Boolean).join("\n")),
+"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEscape("Rappel DLD : "+e.activity),"TRIGGER:-PT1H","END:VALARM");
+if(travelShow)lines.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEscape("Demain : "+e.activity+" ("+c.name+")"),"TRIGGER:-P1D","END:VALARM");
+lines.push("END:VEVENT")});
+lines.push("END:VCALENDAR");
+return lines.map(icsFold).join("\r\n")+"\r\n"}
+function downloadICS(scope){if(scope==="mon"&&!me()){openPicker();return}
+const blob=new Blob([buildICS(scope)],{type:"text/calendar;charset=utf-8"});
+const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+a.download="DLD-tournee-2027"+(scope==="mon"?"-"+slug(myName):scope==="groupe"?"-groupe-"+myGroup:"-complet")+".ics";
+document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function googleLink(d,e){const c=city(d.city),t=parseTime(e.time)||{h:9,min:0};
+const q=new URLSearchParams({action:"TEMPLATE",text:"DLD · "+e.activity+" ("+c.name+")",
+dates:dtLocal(d.date,t)+"/"+dtLocal(d.date,addHour(t)),ctz:CITY_TZ[d.city],
+details:"Qui : "+e.who+"\nLieu : "+c.venue+" — "+c.venueAddress+"\nHôtel : "+c.hotel,
+location:[e.place&&e.place!=="À confirmer"?e.place:c.venue,c.name+", "+c.country].join(", ")});
+return "https://calendar.google.com/calendar/render?"+q.toString()}
+function exportCard(){const p=me();return `<section class="card"><h2>Exporter mon horaire</h2>
+<label>Portée<select id="exportScope">
+<option value="mon" ${p?"selected":"disabled"}>Mon horaire${p?" — "+esc(p.name):" (choisissez d'abord Qui suis-je ?)"}</option>
+<option value="groupe" ${myGroup?"":"disabled"} ${!p&&myGroup?"selected":""}>Mon groupe${myGroup?" — Groupe "+myGroup:""}</option>
+<option value="tout" ${!p&&!myGroup?"selected":""}>Tout l'horaire</option></select></label>
+<button id="exportICS" style="width:100%;margin-top:12px;background:#F5C518;color:#263238">Télécharger le fichier .ics</button>
+<p class="muted">Apple Calendar, Outlook et la plupart des calendriers importent le .ics directement. Pour Google Calendar : Réglages → Importer et exporter → Importer le fichier, ou utilisez les liens « Google » à côté de chaque appel dans Aujourd'hui.</p>
+<p class="muted">Rappels inclus : 1 h avant chaque appel, plus la veille pour les déplacements et spectacles. Fuseaux Europe/Rome, Europe/Brussels et Europe/Luxembourg selon la ville.</p>
+<p class="muted"><strong>Pas de mise à jour automatique :</strong> l'hébergement statique ne permet pas d'abonnement en direct. Quand l'horaire change, réexportez et réimportez — les identifiants stables mettent à jour les mêmes événements au lieu de les doubler (selon le calendrier).</p></section>`}
+function bindExport(){const b=$("#exportICS");if(b)b.onclick=()=>downloadICS($("#exportScope").value)}
 function renderToday(){const i=TOUR_DATA.days.findIndex(d=>d.date===selectedDate),d=TOUR_DATA.days[i],c=city(d.city),next=TOUR_DATA.days[i+1],prev=TOUR_DATA.days[i-1];
 const t=todayISO(),isToday=d.date===t;
 const until=Math.round((new Date(TOUR_DATA.days[0].date+"T12:00:00")-new Date(t+"T12:00:00"))/864e5);
@@ -94,7 +152,7 @@ ${first?`<p style="margin:10px 0 0">${p?"Mon prochain rendez-vous":"Prochain ren
 <section class="card"><h3>Horaire du jour${p?" — "+esc(p.name)+" ("+esc(roleTag(p))+", Groupe "+p.group+")":""}</h3>
 ${p?`<div class="toggle"><button data-calls="1" class="${myCallsOnly?"active":""}">Mes appels seulement</button><button data-calls="0" class="${myCallsOnly?"":"active"}">Tout afficher</button></div>`:""}
 <div class="timeline">
-${(p&&myCallsOnly?mine:d.schedule).map(s=>`<div class="tl ${p?(appliesTo(s,p)?"mine":"dim"):""}"><div class="heure">${esc(s.time)}</div><div class="dot"></div><div class="quoi"><strong>${esc(s.activity)}</strong> ${pill(s.who)}<br><span class="muted">${esc(s.place)}</span></div></div>`).join("")||`<p class="muted">Aucun appel pour vous ce jour-là.</p>`}
+${(p&&myCallsOnly?mine:d.schedule).map(s=>`<div class="tl ${p?(appliesTo(s,p)?"mine":"dim"):""}"><div class="heure">${esc(s.time)}</div><div class="dot"></div><div class="quoi"><strong>${esc(s.activity)}</strong> ${pill(s.who)}<br><span class="muted">${esc(s.place)}</span> · <a class="maplink" href="${googleLink(d,s)}" target="_blank" rel="noopener">Google Calendar ↗</a></div></div>`).join("")||`<p class="muted">Aucun appel pour vous ce jour-là.</p>`}
 </div><p>${["Tous","Danseurs","Musiciens","Techniciens","Production","Groupe 1","Groupe 2","Groupe 3"].map(pill).join("")}</p></section>
 <section class="card"><h3>Où on va</h3>
 <div class="block"><div class="ico">🎭</div><div><strong>${esc(c.venue)}</strong><br><span class="muted">${esc(c.venueAddress)}</span><br>${mapLink(c.venue,c.venueAddress,c)}</div></div>
@@ -103,8 +161,9 @@ ${(p&&myCallsOnly?mine:d.schedule).map(s=>`<div class="tl ${p?(appliesTo(s,p)?"m
 <div class="block"><div class="ico">🌤️</div><div><strong>Météo</strong><br>${esc(d.weather)}</div></div>
 <div class="block"><div class="ico">☎️</div><div><strong>Contacts sur place</strong><br>${esc(c.contacts)}</div></div>
 </section>
+${exportCard()}
 ${next?`<section class="card"><h3>Demain</h3><strong>${fmtShort(next.date)}</strong> · ${esc(city(next.city).name)} · ${esc(next.type)}${next.note?`<br>${esc(next.note)}`:""}<br><button class="secondary" id="goNext" style="margin-top:10px">Voir demain ›</button></section>`:`<section class="card"><h3>Demain</h3>Fin de la tournée dans ce tour book.</section>`}`;
-document.querySelectorAll("[data-calls]").forEach(b=>b.onclick=()=>{myCallsOnly=b.dataset.calls==="1";localStorage.setItem("dld-mycalls",myCallsOnly?"1":"0");render()});
+bindExport();document.querySelectorAll("[data-calls]").forEach(b=>b.onclick=()=>{myCallsOnly=b.dataset.calls==="1";localStorage.setItem("dld-mycalls",myCallsOnly?"1":"0");render()});
 $("#date").onchange=e=>{if(TOUR_DATA.days.some(x=>x.date===e.target.value)){selectedDate=e.target.value;render()}};
 if(prev)$("#prevDay").onclick=()=>{selectedDate=prev.date;render()};
 if(next){$("#nextDay").onclick=()=>{selectedDate=next.date;render()};const g=$("#goNext");if(g)g.onclick=()=>{selectedDate=next.date;render()}}
@@ -158,13 +217,13 @@ function renderPeople(){
 const p=me(),groups=p?[p.group,...[1,2,3].filter(g=>g!==p.group)]:[1,2,3];
 $("#app").innerHTML=`<section class="card"><h2>Personnel</h2>
 <div class="row person"><div><strong>Qui suis-je ?</strong><br><span class="muted">${p?esc(p.name)+" · "+esc(p.role)+" · Groupe "+p.group:myName==="ALL"?"Vue complète — aucun filtre":"Pas encore choisi"}</span></div><button class="secondary" id="changeUser">Changer</button></div>
-<p class="muted">15 personnes · téléphones à compléter</p></section>
+<p class="muted">15 personnes · téléphones à compléter</p></section>${exportCard()}
 ${groups.map(g=>{const people=TOUR_DATA.personnel.filter(p=>p.group===g);const gl=TOUR_DATA.groups.find(x=>x.n===g);
 return `<section class="card" ${p&&g===p.group?'style="outline:3px solid #F5C518"':""}><h3>${esc(gl.label)}${p&&g===p.group?" — mon groupe":""}</h3><p class="muted" style="margin-top:0">${esc(gl.cities)}</p>${people.map(x=>`<div class="row person ${myName===x.name?"me":""}"><div><strong>${esc(x.name)}</strong>${myName===x.name?' <span class="pill Production">Moi</span>':""}<br><span class="muted">${esc(x.role)} · ${esc(roleTag(x))}</span></div>${x.phone?`<a class="call" href="tel:${esc(x.phone)}">Appeler</a>`:`<span class="call">À compléter</span>`}</div>`).join("")}</section>`}).join("")}
 <section class="card emergency"><p>Urgences partout en Europe</p><div class="big"><a href="tel:112">112</a></div></section>
 <section class="card"><h2>Informations pratiques</h2><div class="row"><span>Monnaie</span><strong>Euro — Italie, Belgique, Luxembourg</strong></div><div class="row"><span>Per diems</span><strong>À confirmer</strong></div><div class="row"><span>Repas</span><strong>À confirmer</strong></div><div class="row"><span>Modalités de paiement</span><strong>À confirmer</strong></div><div class="row"><span>Assurance</span><strong>À confirmer</strong></div><div class="row"><span>Ambassade / consulat du Canada</span><strong>À confirmer</strong></div><div class="row"><span>Contact d'urgence de la compagnie</span><strong>À confirmer</strong></div></section>
 <section class="card"><h2>À propos</h2><p>${esc(TOUR_DATA.updated)}.</p><p>Filtre par rôle : interprètes = Danseurs, musiciens = Musiciens, direction technique et son = Techniciens, production et direction artistique = Production.</p><p>Les mentions « À confirmer » seront remplacées au fur et à mesure que les réservations et les horaires seront arrêtés.</p><p class="muted">Prototype public avec code d'accès : dissuasion seulement, pas une sécurité réelle. Les numéros de téléphone, hôtels et horaires détaillés devraient passer par un hébergement privé avant diffusion à la compagnie.</p><button class="secondary" id="lock">Verrouiller</button></section>`;
-$("#changeUser").onclick=openPicker;$("#lock").onclick=()=>{localStorage.removeItem("dld-unlocked");location.reload()}}
+$("#changeUser").onclick=openPicker;bindExport();$("#lock").onclick=()=>{localStorage.removeItem("dld-unlocked");location.reload()}}
 function render(){updateChip();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));({today:renderToday,horaire:renderHoraire,decouvrir:renderDecouvrir,people:renderPeople})[tab]();window.scrollTo(0,0)}
 $("#userChip").onclick=openPicker;
 $("#tabs").innerHTML=[["today","Aujourd'hui"],["horaire","Horaire"],["decouvrir","Découvrir"],["people","Personnel"]].map(x=>`<button data-tab="${x[0]}">${x[1]}</button>`).join("");
