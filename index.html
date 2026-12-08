@@ -21,10 +21,16 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#263238;display
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cal .dow{text-align:center;font-size:11px;font-weight:800;color:#607d8b;text-transform:uppercase;padding:4px 0}.cell{aspect-ratio:.82;border-radius:10px;background:#f5f7f8;border:0;padding:5px 4px;text-align:left;color:#90a4ae;font-weight:700;font-size:15px;position:relative;display:flex;flex-direction:column;justify-content:space-between}.cell small{font-size:9px;font-weight:800;letter-spacing:.02em}.cell.tour{color:#fff}.cell.rep{background:repeating-linear-gradient(45deg,#fff3c4,#fff3c4 6px,#ffe082 6px,#ffe082 12px);color:#5d4037}.cell.today{box-shadow:inset 0 0 0 3px #263238}.cell.sel{box-shadow:inset 0 0 0 3px #F5C518,0 0 0 2px #263238}.cell:disabled{cursor:default}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px}.legend i{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:5px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:0 0 12px;-webkit-overflow-scrolling:touch}.chips button{flex:0 0 auto;background:#fff;color:#455a64;border:2px solid #cfd8dc}.chips button.active{background:#263238;color:#fff;border-color:#263238}
+.tl.mine{background:#fff8e1;border-radius:10px;box-shadow:inset 4px 0 0 #F5C518;padding-left:8px}.tl.dim{opacity:.45}
+#userChip{margin-left:auto;background:#F5C518;color:#263238;padding:9px 12px;font-size:13px;white-space:nowrap}
+#picker{position:fixed;inset:0;z-index:90;background:#263238f2;color:#fff;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}#picker .box{max-width:520px;margin:auto}#picker h2{margin:0 0 4px}#picker .sub{color:#b0bec5;margin:0 0 16px}#picker h3{color:#F5C518;text-transform:uppercase;font-size:12px;letter-spacing:.08em;margin:18px 0 8px}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;color:#263238;margin:0 0 8px;padding:13px 15px}.pick small{color:#607d8b;font-weight:400}.pick.sel{outline:3px solid #F5C518}.pick .grp{flex:0 0 auto;background:#eceff1;border-radius:999px;padding:4px 10px;font-size:12px}
+.row.me{background:#fff8e1;border-radius:10px;padding-left:10px;padding-right:10px;box-shadow:inset 4px 0 0 #F5C518}
 @media(min-width:700px){main{padding-top:22px}}
 </style></head><body>
 <div id="gate"><div class="box"><img src="icon.svg" alt="DLD"><h1>Tournée Europe 2027</h1><p>Entrez le code de la compagnie.</p><input id="code" autocomplete="off" placeholder="Code"><button id="unlock" style="background:#F5C518;color:#263238;width:100%">Ouvrir le tour book</button><p class="error" id="gateError"></p><p style="color:#b0bec5;font-size:13px">Code prototype : simple barrière de dissuasion, pas une sécurité réelle. Ne pas y mettre d'informations sensibles sans hébergement privé.</p></div></div>
-<header><img src="icon.svg" alt="Daniel Léveillé Danse"><div><h1>DLD · Tournée Europe 2027</h1><p>« Chansons » · Projet 11-734 · 3 au 19 mars</p></div></header>
+<header><img src="icon.svg" alt="Daniel Léveillé Danse"><div><h1>DLD · Tournée Europe 2027</h1><p>« Chansons » · Projet 11-734 · 3 au 19 mars</p></div><button id="userChip">Qui suis-je ?</button></header>
+<div id="picker" class="hidden"></div>
 <main id="app"></main>
 <nav id="tabs"></nav>
 <script>
@@ -32,6 +38,16 @@ const TOUR_DATA={"title": "Tournée Europe — Mars 2027", "work": "« Chansons 
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const CITY_COLORS={vicence:"#00695c",charleroi:"#5e35b1",mamer:"#ad1457"};
 let tab="today", myGroup=+localStorage.getItem("dld-group")||0, horaireView="liste", calMonth=2, discoverCity=null;
+let myName=localStorage.getItem("dld-user")||"", myCallsOnly=localStorage.getItem("dld-mycalls")==="1";
+const me=()=>TOUR_DATA.personnel.find(p=>p.name===myName)||null;
+function roleTag(p){if(!p)return "";if(p.role.startsWith("Interprète"))return "Danseurs";if(p.role.startsWith("Musicien"))return "Musiciens";if(p.role==="Directeur technique"||p.role==="Sonorisateur")return "Techniciens";return "Production"}
+function appliesTo(s,p){if(!p)return true;const who=String(s.who||"Tous");
+return who.split(/[+/]/).map(x=>x.trim()).some(t=>{
+if(t==="Tous"||t==="Tous les groupes")return true;
+const m=t.match(/^Groupe\s*(\d)$/);if(m)return p.group===+m[1];
+if(t===p.name)return true;
+return t===roleTag(p)})}
+function myEntries(d){const p=me();return p?d.schedule.filter(s=>appliesTo(s,p)):d.schedule}
 const city=id=>TOUR_DATA.cities.find(c=>c.id===id);
 const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 const fmtShort=d=>new Date(d+"T12:00:00").toLocaleDateString("fr-CA",{weekday:"short",day:"numeric",month:"short"});
@@ -44,11 +60,27 @@ function mapLink(name,address,c){const q=encodeURIComponent([name,address&&addre
 function routingStrip(currentId){const order=TOUR_DATA.cities.map(c=>c.id),ci=order.indexOf(currentId);
 return `<div class="routing">${TOUR_DATA.cities.map((c,i)=>`<div class="stop ${i<ci?"done":i===ci?"current":""}">${esc(c.name)}<small>${esc(c.dates.replace(" 2027",""))}</small></div>`).join("")}</div>`}
 function goDay(date){selectedDate=date;tab="today";render()}
+function openPicker(){const p=me();
+$("#picker").innerHTML=`<div class="box"><h2>Qui suis-je ?</h2><p class="sub">Choisissez votre nom : l'horaire, les appels et les déplacements seront filtrés selon votre rôle et votre groupe.</p>
+<button class="pick ${myName==="ALL"?"sel":""}" data-user="ALL"><span><strong>Vue complète</strong><br><small>Tout le monde, aucun filtre</small></span></button>
+${[1,2,3].map(g=>`<h3>${esc(TOUR_DATA.groups.find(x=>x.n===g).label)}</h3>${TOUR_DATA.personnel.filter(x=>x.group===g).map(x=>`<button class="pick ${myName===x.name?"sel":""}" data-user="${esc(x.name)}"><span><strong>${esc(x.name)}</strong><br><small>${esc(x.role)} · ${esc(roleTag(x))}</small></span><span class="grp">Groupe ${x.group}</span></button>`).join("")}`).join("")}
+${myName?`<button class="secondary" id="pickerClose" style="width:100%;margin-top:10px">Fermer</button>`:""}</div>`;
+$("#picker").classList.remove("hidden");window.scrollTo(0,0);
+document.querySelectorAll("[data-user]").forEach(b=>b.onclick=()=>setUser(b.dataset.user));
+const cl=$("#pickerClose");if(cl)cl.onclick=()=>$("#picker").classList.add("hidden")}
+function setUser(name){myName=name;localStorage.setItem("dld-user",name);
+const p=me();myGroup=p?p.group:0;localStorage.setItem("dld-group",myGroup);
+$("#picker").classList.add("hidden");render()}
+function updateChip(){const p=me();$("#userChip").textContent=p?p.name.split(" ")[0]+" · G"+p.group:myName==="ALL"?"Vue complète":"Qui suis-je ?"}
 function renderToday(){const i=TOUR_DATA.days.findIndex(d=>d.date===selectedDate),d=TOUR_DATA.days[i],c=city(d.city),next=TOUR_DATA.days[i+1],prev=TOUR_DATA.days[i-1];
 const t=todayISO(),isToday=d.date===t;
 const until=Math.round((new Date(TOUR_DATA.days[0].date+"T12:00:00")-new Date(t+"T12:00:00"))/864e5);
 const countdown=isToday?"":until>0?`Départ dans ${until} jour${until>1?"s":""} · `:t>TOUR_DATA.days[16].date?"Tournée terminée · ":"";
-const first=d.schedule[0];
+const p=me(),mine=myEntries(d);
+let first=p?mine[0]:d.schedule[0];
+if(p&&isToday){const now=new Date(),mins=now.getHours()*60+now.getMinutes();
+const upcoming=mine.find(s=>{const m=String(s.time).match(/(\d{1,2})\s*h\s*(\d{2})?/);return m&&(+m[1]*60+(+m[2]||0))>=mins});
+if(upcoming)first=upcoming}
 $("#app").innerHTML=`<section class="card yellow">
 <div class="daynav"><button id="prevDay" ${prev?"":"disabled"} aria-label="Jour précédent">‹</button><input type="date" id="date" min="2027-03-03" max="2027-03-19" value="${d.date}"><button id="nextDay" ${next?"":"disabled"} aria-label="Jour suivant">›</button></div>
 <p class="muted" style="margin:12px 0 2px">${countdown}Jour ${i+1} de 17 · ${esc(d.type)}${isToday?" · aujourd'hui":""}</p>
@@ -57,19 +89,22 @@ $("#app").innerHTML=`<section class="card yellow">
 ${routingStrip(c.id)}
 <div class="progress"><i style="width:${Math.round((i+1)/17*100)}%"></i></div>
 ${d.note?`<p><strong>${esc(d.note)}</strong></p>`:""}
-${first?`<p style="margin:10px 0 0">Prochain rendez-vous : <strong>${esc(first.time)} · ${esc(first.activity)}</strong></p>`:""}
+${first?`<p style="margin:10px 0 0">${p?"Mon prochain rendez-vous":"Prochain rendez-vous"} : <strong>${esc(first.time)} · ${esc(first.activity)}</strong></p>`:p?`<p style="margin:10px 0 0">Aucun appel pour vous ce jour-là.</p>`:""}
 </section>
-<section class="card"><h3>Horaire du jour</h3><div class="timeline">
-${d.schedule.map(s=>`<div class="tl"><div class="heure">${esc(s.time)}</div><div class="dot"></div><div class="quoi"><strong>${esc(s.activity)}</strong> ${pill(s.who)}<br><span class="muted">${esc(s.place)}</span></div></div>`).join("")}
+<section class="card"><h3>Horaire du jour${p?" — "+esc(p.name)+" ("+esc(roleTag(p))+", Groupe "+p.group+")":""}</h3>
+${p?`<div class="toggle"><button data-calls="1" class="${myCallsOnly?"active":""}">Mes appels seulement</button><button data-calls="0" class="${myCallsOnly?"":"active"}">Tout afficher</button></div>`:""}
+<div class="timeline">
+${(p&&myCallsOnly?mine:d.schedule).map(s=>`<div class="tl ${p?(appliesTo(s,p)?"mine":"dim"):""}"><div class="heure">${esc(s.time)}</div><div class="dot"></div><div class="quoi"><strong>${esc(s.activity)}</strong> ${pill(s.who)}<br><span class="muted">${esc(s.place)}</span></div></div>`).join("")||`<p class="muted">Aucun appel pour vous ce jour-là.</p>`}
 </div><p>${["Tous","Danseurs","Musiciens","Techniciens","Production","Groupe 1","Groupe 2","Groupe 3"].map(pill).join("")}</p></section>
 <section class="card"><h3>Où on va</h3>
 <div class="block"><div class="ico">🎭</div><div><strong>${esc(c.venue)}</strong><br><span class="muted">${esc(c.venueAddress)}</span><br>${mapLink(c.venue,c.venueAddress,c)}</div></div>
 <div class="block"><div class="ico">🛏️</div><div><strong>Hôtel — ${esc(c.hotel)}</strong><br><span class="muted">${esc(c.hotelAddress)}</span>${c.hotel!=="À confirmer"?`<br>${mapLink(c.hotel,c.hotelAddress,c)}`:""}</div></div>
-<div class="block"><div class="ico">🧭</div><div><strong>Déplacements</strong><br>${esc(c.transport)}</div></div>
+<div class="block"><div class="ico">🧭</div><div><strong>Déplacements${p?" — Groupe "+p.group:""}</strong><br>${esc(c.transport)}${TOUR_DATA.legs.filter(l=>!myGroup||!l.group||l.group===myGroup).map(l=>`<br>${esc(l.date)} · <strong>${esc(l.route)}</strong> <span class="muted">(${l.group?"Groupe "+l.group:"Compagnie"} · ${esc(l.mode)})</span>`).join("")}</div></div>
 <div class="block"><div class="ico">🌤️</div><div><strong>Météo</strong><br>${esc(d.weather)}</div></div>
 <div class="block"><div class="ico">☎️</div><div><strong>Contacts sur place</strong><br>${esc(c.contacts)}</div></div>
 </section>
 ${next?`<section class="card"><h3>Demain</h3><strong>${fmtShort(next.date)}</strong> · ${esc(city(next.city).name)} · ${esc(next.type)}${next.note?`<br>${esc(next.note)}`:""}<br><button class="secondary" id="goNext" style="margin-top:10px">Voir demain ›</button></section>`:`<section class="card"><h3>Demain</h3>Fin de la tournée dans ce tour book.</section>`}`;
+document.querySelectorAll("[data-calls]").forEach(b=>b.onclick=()=>{myCallsOnly=b.dataset.calls==="1";localStorage.setItem("dld-mycalls",myCallsOnly?"1":"0");render()});
 $("#date").onchange=e=>{if(TOUR_DATA.days.some(x=>x.date===e.target.value)){selectedDate=e.target.value;render()}};
 if(prev)$("#prevDay").onclick=()=>{selectedDate=prev.date;render()};
 if(next){$("#nextDay").onclick=()=>{selectedDate=next.date;render()};const g=$("#goNext");if(g)g.onclick=()=>{selectedDate=next.date;render()}}
@@ -84,7 +119,7 @@ if(horaireView==="liste"){
 body=TOUR_DATA.cities.filter(c=>!myGroup||c.groups.includes(myGroup)).map(c=>{
 const days=TOUR_DATA.days.filter(d=>d.city===c.id);
 return `<div class="cityhead" style="background:${CITY_COLORS[c.id]}"><h2>${esc(c.name)}, ${esc(c.country)}</h2><p>${esc(c.dates)} · Groupes ${c.groups.join(" et ")}<br>${esc(c.venue)} · ${esc(c.venueAddress)} · ${mapLink(c.venue,c.venueAddress,c)}</p></div>
-${days.map(d=>{const i=TOUR_DATA.days.indexOf(d);return `<button class="dayrow ${d.date===selectedDate?"sel":""}" data-day="${d.date}"><span class="dnum"><b>${+d.date.slice(8)}</b><span>${new Date(d.date+"T12:00:00").toLocaleDateString("fr-CA",{weekday:"short"})}</span></span><span style="flex:1"><strong>${esc(d.type)}</strong> <span class="muted">· jour ${i+1}/17</span>${d.note?`<br><span class="muted">${esc(d.note)}</span>`:`<br><span class="muted">${esc(d.schedule[0].time)} · ${esc(d.schedule[0].activity)}</span>`}</span><span>›</span></button>`}).join("")}`}).join("")
+${days.map(d=>{const i=TOUR_DATA.days.indexOf(d);return `<button class="dayrow ${d.date===selectedDate?"sel":""}" data-day="${d.date}"><span class="dnum"><b>${+d.date.slice(8)}</b><span>${new Date(d.date+"T12:00:00").toLocaleDateString("fr-CA",{weekday:"short"})}</span></span><span style="flex:1"><strong>${esc(d.type)}</strong> <span class="muted">· jour ${i+1}/17</span>${d.note?`<br><span class="muted">${esc(d.note)}</span>`:`<br><span class="muted">${esc(d.schedule[0].time)} · ${esc(d.schedule[0].activity)}</span>`}${(()=>{const p=me();if(!p)return "";const m=myEntries(d);return m.length?`<br><strong>Mon appel : ${esc(m[0].time)} · ${esc(m[0].activity)}${m.length>1?" (+"+(m.length-1)+")":""}</strong>`:`<br><span class="muted">Pas d'appel pour moi</span>`})()}</span><span>›</span></button>`}).join("")}`}).join("")
 +`<section class="card" style="margin-top:18px"><h3>Vols et trains par groupe</h3>${TOUR_DATA.legs.filter(l=>!myGroup||!l.group||l.group===myGroup).map(l=>`<div class="row"><div><strong>${esc(l.route)}</strong><br><span class="muted">${l.group?"Groupe "+l.group:"Compagnie"} · ${esc(l.mode)} · heures à confirmer</span></div><div>${esc(l.date)}</div></div>`).join("")}</section>`;
 }else{
 const year=2027,month=calMonth,first=new Date(year,month,1),startDow=(first.getDay()+6)%7,nDays=new Date(year,month+1,0).getDate();
@@ -120,19 +155,22 @@ $("#app").innerHTML=`<section class="card"><h2>À découvrir</h2><p class="muted
 <p class="muted">Horaires et prix relevés en décembre 2026 — à revérifier à l'approche de la tournée.</p></section>`;
 document.querySelectorAll("[data-city]").forEach(b=>b.onclick=()=>{discoverCity=b.dataset.city;render()})}
 function renderPeople(){
-const groups=myGroup?[myGroup]:[1,2,3];
-$("#app").innerHTML=`<section class="card"><h2>Personnel</h2>${groupSelect()}<p class="muted">15 personnes · téléphones à compléter</p></section>
+const p=me(),groups=p?[p.group,...[1,2,3].filter(g=>g!==p.group)]:[1,2,3];
+$("#app").innerHTML=`<section class="card"><h2>Personnel</h2>
+<div class="row person"><div><strong>Qui suis-je ?</strong><br><span class="muted">${p?esc(p.name)+" · "+esc(p.role)+" · Groupe "+p.group:myName==="ALL"?"Vue complète — aucun filtre":"Pas encore choisi"}</span></div><button class="secondary" id="changeUser">Changer</button></div>
+<p class="muted">15 personnes · téléphones à compléter</p></section>
 ${groups.map(g=>{const people=TOUR_DATA.personnel.filter(p=>p.group===g);const gl=TOUR_DATA.groups.find(x=>x.n===g);
-return `<section class="card"><h3>${esc(gl.label)}</h3><p class="muted" style="margin-top:0">${esc(gl.cities)}</p>${people.map(p=>`<div class="row person"><div><strong>${esc(p.name)}</strong><br><span class="muted">${esc(p.role)}</span></div>${p.phone?`<a class="call" href="tel:${esc(p.phone)}">Appeler</a>`:`<span class="call">À compléter</span>`}</div>`).join("")}</section>`}).join("")}
+return `<section class="card" ${p&&g===p.group?'style="outline:3px solid #F5C518"':""}><h3>${esc(gl.label)}${p&&g===p.group?" — mon groupe":""}</h3><p class="muted" style="margin-top:0">${esc(gl.cities)}</p>${people.map(x=>`<div class="row person ${myName===x.name?"me":""}"><div><strong>${esc(x.name)}</strong>${myName===x.name?' <span class="pill Production">Moi</span>':""}<br><span class="muted">${esc(x.role)} · ${esc(roleTag(x))}</span></div>${x.phone?`<a class="call" href="tel:${esc(x.phone)}">Appeler</a>`:`<span class="call">À compléter</span>`}</div>`).join("")}</section>`}).join("")}
 <section class="card emergency"><p>Urgences partout en Europe</p><div class="big"><a href="tel:112">112</a></div></section>
 <section class="card"><h2>Informations pratiques</h2><div class="row"><span>Monnaie</span><strong>Euro — Italie, Belgique, Luxembourg</strong></div><div class="row"><span>Per diems</span><strong>À confirmer</strong></div><div class="row"><span>Repas</span><strong>À confirmer</strong></div><div class="row"><span>Modalités de paiement</span><strong>À confirmer</strong></div><div class="row"><span>Assurance</span><strong>À confirmer</strong></div><div class="row"><span>Ambassade / consulat du Canada</span><strong>À confirmer</strong></div><div class="row"><span>Contact d'urgence de la compagnie</span><strong>À confirmer</strong></div></section>
-<section class="card"><h2>À propos</h2><p>${esc(TOUR_DATA.updated)}.</p><p>Les mentions « À confirmer » seront remplacées au fur et à mesure que les réservations et les horaires seront arrêtés.</p><p class="muted">Prototype public avec code d'accès : dissuasion seulement, pas une sécurité réelle. Les numéros de téléphone, hôtels et horaires détaillés devraient passer par un hébergement privé avant diffusion à la compagnie.</p><button class="secondary" id="lock">Verrouiller</button></section>`;
-bindGroup();$("#lock").onclick=()=>{localStorage.removeItem("dld-unlocked");location.reload()}}
-function render(){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));({today:renderToday,horaire:renderHoraire,decouvrir:renderDecouvrir,people:renderPeople})[tab]();window.scrollTo(0,0)}
+<section class="card"><h2>À propos</h2><p>${esc(TOUR_DATA.updated)}.</p><p>Filtre par rôle : interprètes = Danseurs, musiciens = Musiciens, direction technique et son = Techniciens, production et direction artistique = Production.</p><p>Les mentions « À confirmer » seront remplacées au fur et à mesure que les réservations et les horaires seront arrêtés.</p><p class="muted">Prototype public avec code d'accès : dissuasion seulement, pas une sécurité réelle. Les numéros de téléphone, hôtels et horaires détaillés devraient passer par un hébergement privé avant diffusion à la compagnie.</p><button class="secondary" id="lock">Verrouiller</button></section>`;
+$("#changeUser").onclick=openPicker;$("#lock").onclick=()=>{localStorage.removeItem("dld-unlocked");location.reload()}}
+function render(){updateChip();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));({today:renderToday,horaire:renderHoraire,decouvrir:renderDecouvrir,people:renderPeople})[tab]();window.scrollTo(0,0)}
+$("#userChip").onclick=openPicker;
 $("#tabs").innerHTML=[["today","Aujourd'hui"],["horaire","Horaire"],["decouvrir","Découvrir"],["people","Personnel"]].map(x=>`<button data-tab="${x[0]}">${x[1]}</button>`).join("");
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
-function unlock(){if($("#code").value.trim().toUpperCase()==="DLD2027"){localStorage.setItem("dld-unlocked","1");$("#gate").classList.add("hidden");render()}else $("#gateError").textContent="Code incorrect."}
+function unlock(){if($("#code").value.trim().toUpperCase()==="DLD2027"){localStorage.setItem("dld-unlocked","1");$("#gate").classList.add("hidden");render();if(!myName)openPicker()}else $("#gateError").textContent="Code incorrect."}
 $("#unlock").onclick=unlock;$("#code").onkeydown=e=>{if(e.key==="Enter")unlock()};
-if(localStorage.getItem("dld-unlocked")){$("#gate").classList.add("hidden");render()}
+if(localStorage.getItem("dld-unlocked")){$("#gate").classList.add("hidden");render();if(!myName)openPicker()}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
