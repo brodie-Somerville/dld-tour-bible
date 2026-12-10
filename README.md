@@ -38,3 +38,7 @@ L'onglet Production sépare les documents techniques par lieu (Vicence — Teatr
 - Confirmé par Brodie le 10 déc. 2026 : elle continue à Charleroi seulement (Vicence + Charleroi, pas le Luxembourg), chambre simple dans les deux villes. **Nom encore à confirmer.**
 
 - Correction 10 déc. 2026 : Jean-Luc Huet est Groupe 1 seulement (Vicence-Charleroi, retour de Charleroi, pas Luxembourg). Groupe 3 = Gravel, Chopinet, Savoie, Labrecque-Gilbert, Brodie (5); Luxembourg = Groupe 2+3 = 7.
+
+## Horaire type — fiche technique (10 déc. 2026)
+- `TOUR_DATA.techSchedule` : modèle J-1 (montage) et jour du spectacle transmis par Brodie, affiché dans Production et, en référence seulement, dans Aujourd’hui tant que l’horaire arrêté du jour est « À confirmer ». Marqué « horaire type · à confirmer par lieu »; il ne nourrit ni le compte à rebours ni l’export calendrier.
+- Texte source : `tech-rider-schedule.md` (local, non publié). **À inclure à la prochaine régénération du PDF** du tour book.
