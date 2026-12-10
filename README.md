@@ -3,10 +3,15 @@
 Tour book web (PWA) de Daniel Léveillé Danse : Vicence, Charleroi et Mamer, 3 au 19 mars 2027.
 
 ## Ouvrir sur téléphone
-Ouvrir https://brodie-somerville.github.io/dld-tour-bible/ , entrer le code prototype fourni par la production, puis « Ajouter à l'écran d'accueil ». Après un premier chargement, l'app fonctionne hors ligne grâce au service worker.
+Ouvrir l'URL GitHub Pages, entrer le code prototype fourni par la production, puis « Ajouter à l'écran d'accueil ». Après un premier chargement, l'app fonctionne hors ligne grâce au service worker.
 
 ## Mettre à jour
 Toutes les données sont dans l'objet `TOUR_DATA` au début du script de `index.html` : villes, personnel, journées, horaires, déplacements et listes « À découvrir ». Modifier les valeurs « À confirmer » au fur et à mesure, incrémenter le nom de cache dans `sw.js`, puis pousser sur `main`. Les téléphones récupèrent la nouvelle version à la prochaine ouverture avec réseau.
 
 ## Confidentialité
 Prototype hébergé publiquement avec un simple code d'accès : c'est une dissuasion, pas une sécurité réelle. Avant d'y mettre numéros de téléphone, hôtels et horaires détaillés, passer à un hébergement privé ou authentifié.
+
+## WhatsApp et téléphones
+- Numéros : champ `phone` de chaque personne dans `TOUR_DATA.personnel`, format international chiffres seulement (ex. `15145551234`). Dès qu'un numéro est inscrit, les boutons WhatsApp (`https://wa.me/<numéro>`), Appeler (`tel:`) et SMS (`sms:`) apparaissent dans l'onglet Personnel; sinon « WhatsApp — nº à compléter ».
+- Groupe de la tournée : coller le lien d'invitation WhatsApp dans `TOUR_DATA.whatsappGroup`. Le bouton « Groupe WhatsApp de la tournée » (Aujourd'hui + Personnel) devient actif; sinon « lien du groupe à ajouter ».
+- **Confidentialité : ce site est statique et public. Tout numéro de téléphone et tout lien d'invitation inscrits dans `index.html` sont visibles par quiconque consulte le code source — le code d'accès n'est qu'une dissuasion, pas une sécurité réelle.** N'inscrire que des numéros dont les propriétaires acceptent cette visibilité, ou passer à un hébergement privé/authentifié avant de les ajouter.
