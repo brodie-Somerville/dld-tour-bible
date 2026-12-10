@@ -20,3 +20,8 @@ Prototype hébergé publiquement avec un simple code d'accès : c'est une dissua
 - Onglet « Production » : catégories dans `TOUR_DATA.production`, chaque document `{title, url, note, updated}`. Coller l'URL (Google Drive, Dropbox, PDF…) dans `url` pour activer le bouton « Ouvrir » (nouvel onglet); vide = « Lien à ajouter ». Recherche intégrée en haut de l'onglet.
 - Visible par tous pour l'instant; restriction possible plus tard selon le rôle « Qui suis-je ? » (production/techniciens).
 - **Confidentialité : les liens inscrits dans `index.html` sont visibles dans le code source public — le code d'accès n'est qu'une dissuasion.** Régler le partage Drive/Dropbox avec soin (surtout contrats, cachets, budget, RAMQ) : un lien « toute personne disposant du lien » devient de fait public. Préférer un partage restreint aux comptes de l'équipe pour les documents sensibles.
+
+
+## Production — documents par lieu
+
+L'onglet Production sépare les documents techniques par lieu (Vicence — Teatro Comunale Vicenza, Charleroi — Charleroi Danse, Mamer — Kinneksbond) parce que les plans changent selon la salle : fiche technique du lieu, plans scène/éclairage/son, conduite adaptée, horaire technique, contacts, accès/chargement, loges. Les documents généraux (rider compagnie, contrats, RAMQ, budget, costumes, tour book, urgences) suivent. Remplir `url` dans `TOUR_DATA.production` pour activer un lien.
