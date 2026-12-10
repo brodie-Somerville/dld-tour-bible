@@ -42,3 +42,8 @@ L'onglet Production sépare les documents techniques par lieu (Vicence — Teatr
 ## Horaire type — fiche technique (10 déc. 2026)
 - `TOUR_DATA.techSchedule` : modèle J-1 (montage) et jour du spectacle transmis par Brodie, affiché dans Production et, en référence seulement, dans Aujourd’hui tant que l’horaire arrêté du jour est « À confirmer ». Marqué « horaire type · à confirmer par lieu »; il ne nourrit ni le compte à rebours ni l’export calendrier.
 - Texte source : `tech-rider-schedule.md` (local, non publié). **À inclure à la prochaine régénération du PDF** du tour book.
+
+## Horaire type — Mamer (10 déc. 2026)
+- Mamer est un spectacle différent : `TOUR_DATA.techSchedules` contient deux modèles, « Chansons » (Vicence/Charleroi) et Mamer. Production affiche les deux; Aujourd’hui choisit le modèle selon la ville.
+- 17 mars = montage Mamer (repos pour la plupart le jour, technique/production dès 9 h, balance/spacing 19 h–22 h); 18 mars = spectacle Mamer (représentation 20 h–21 h 15, démontage 21 h 15). Libellés traduits en français, marqués « horaire type — à confirmer ».
+- Texte source : `tech-rider-mamer.md` (local, non publié).
