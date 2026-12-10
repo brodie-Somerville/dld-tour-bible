@@ -35,4 +35,4 @@ L'onglet Production sépare les documents techniques par lieu (Vicence — Teatr
 
 ## Répétitrice (10 déc. 2026)
 - 14e personne à Vicence : la répétitrice, chambre simple à l'Hotel Cristina (5 doubles + 4 simples = 14). Entrée personnel « Répétitrice — nom à confirmer », rôle Répétitrice, Groupe 1 (Vicence-Charleroi), appels filtrés comme « Danseurs ».
-- **À confirmer avec Brodie : son nom, et si elle continue à Charleroi et/ou au Luxembourg.** Pour l'instant, une chambre simple à Charleroi est réservée à son nom avec la note « présence à Charleroi à confirmer »; rien à Mamer.
+- Confirmé par Brodie le 10 déc. 2026 : elle continue à Charleroi seulement (Vicence + Charleroi, pas le Luxembourg), chambre simple dans les deux villes. **Nom encore à confirmer.**
