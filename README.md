@@ -36,3 +36,5 @@ L'onglet Production sépare les documents techniques par lieu (Vicence — Teatr
 ## Répétitrice (10 déc. 2026)
 - 14e personne à Vicence : la répétitrice, chambre simple à l'Hotel Cristina (5 doubles + 4 simples = 14). Entrée personnel « Répétitrice — nom à confirmer », rôle Répétitrice, Groupe 1 (Vicence-Charleroi), appels filtrés comme « Danseurs ».
 - Confirmé par Brodie le 10 déc. 2026 : elle continue à Charleroi seulement (Vicence + Charleroi, pas le Luxembourg), chambre simple dans les deux villes. **Nom encore à confirmer.**
+
+- Correction 10 déc. 2026 : Jean-Luc Huet est Groupe 1 seulement (Vicence-Charleroi, retour de Charleroi, pas Luxembourg). Groupe 3 = Gravel, Chopinet, Savoie, Labrecque-Gilbert, Brodie (5); Luxembourg = Groupe 2+3 = 7.
