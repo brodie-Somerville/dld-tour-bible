@@ -1,12 +1,12 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DLD — Tournée Europe 2027</title><meta name="theme-color" content="#FAF6EE"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DLD Tournée"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><style>
-:root{--paper:#FAF6EE;--paper2:#F3EDE0;--ink:#1B1712;--muted:#57493B;--hair:#C9BBA3;--accent:#7A1E2B;--accent2:#A63A46}
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DLD — Tournée Europe 2027</title><meta name="theme-color" content="#0A0A0A"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DLD Tournée"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><style>
+:root{--paper:#FAF6EE;--paper2:#F3EDE0;--ink:#0D0B09;--muted:#4A3E32;--hair:#B7A88F;--accent:#7A1E2B;--accent2:#A63A46}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;min-height:100dvh;padding-bottom:calc(78px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;line-height:1.55;font-size:17px}
-header{background:var(--paper);color:var(--ink);padding:calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 14px calc(20px + env(safe-area-inset-left));display:flex;align-items:flex-end;gap:14px;border-bottom:1px solid var(--ink);max-width:760px;margin:auto}
-header img{width:40px;height:40px}
+header{background:#0A0A0A;color:var(--paper);padding:calc(16px + env(safe-area-inset-top)) max(calc(20px + env(safe-area-inset-right)),calc((100% - 720px)/2)) 16px max(calc(20px + env(safe-area-inset-left)),calc((100% - 720px)/2));display:flex;align-items:center;gap:16px;border-bottom:3px solid var(--accent)}
+header img{width:56px;height:56px;flex:0 0 auto}
 header h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:26px;letter-spacing:.01em;margin:0;line-height:1.1}
-header h1 em{font-style:italic;color:var(--accent)}
-header p{margin:5px 0 0;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+header h1 em{font-style:italic;color:#D46A76}
+header p{margin:5px 0 0;color:#C9BBA3;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
 main{max-width:760px;margin:auto;padding:8px calc(20px + env(safe-area-inset-right)) 28px calc(20px + env(safe-area-inset-left))}
 .card{background:transparent;border:0;border-top:1px solid var(--hair);padding:22px 0 18px;margin:0}
 .card:first-child{border-top:0}
@@ -24,9 +24,9 @@ button:active{background:var(--accent);border-color:var(--accent)}
 .secondary{background:transparent;color:var(--ink)}
 .pill{display:inline-block;padding:4px 9px;border:1px solid currentColor;border-radius:0;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:2px 4px 2px 0;white-space:nowrap;background:transparent}
 .Tous{color:var(--ink)}.Danseurs{color:#4C6444}.Musiciens{color:#3E5A74}.Techniciens{color:#9A5B1E}.Production{color:var(--accent)}.Groupe{color:#5E4A6B}.veg{color:#3F6212}.gf{color:#9A6B14}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--paper);border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(4,1fr);padding:0 calc(6px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(6px + env(safe-area-inset-left))}
-nav button{background:transparent;border:0;border-top:3px solid transparent;color:var(--muted);padding:15px 2px 14px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
-nav button.active{color:var(--accent);border-top-color:var(--accent);font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:16px;letter-spacing:.02em;text-transform:none}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0A0A0A;border-top:3px solid var(--accent);display:grid;grid-template-columns:repeat(4,1fr);padding:0 calc(6px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(6px + env(safe-area-inset-left))}
+nav button{background:transparent;border:0;border-top:3px solid transparent;color:#B8AA94;padding:15px 2px 14px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+nav button.active{color:var(--paper);border-top-color:#D46A76;font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:16px;letter-spacing:.02em;text-transform:none}
 .hidden{display:none!important}
 .big{font-family:Georgia,"Times New Roman",serif;font-size:42px;font-weight:400;line-height:1.08}
 .big em{font-style:italic;color:var(--accent)}
@@ -34,12 +34,12 @@ nav button.active{color:var(--accent);border-top-color:var(--accent);font-family
 .emergency a{color:var(--accent);text-decoration:none}
 .person{display:flex;justify-content:space-between;align-items:center}
 .call{color:var(--accent);text-decoration:none;padding:10px 0;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;border-bottom:1px solid var(--accent)}
-#gate{position:fixed;inset:0;z-index:100;background:var(--paper);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:28px}
-#gate .box{max-width:380px;width:100%;text-align:left;border-top:1px solid var(--ink);padding-top:26px}
-#gate img{width:64px;height:64px;margin-bottom:18px}
+#gate{position:fixed;inset:0;z-index:100;background:#0A0A0A;color:var(--paper);display:flex;align-items:center;justify-content:center;padding:28px}
+#gate .box{max-width:380px;width:100%;text-align:left;border-top:3px solid var(--accent);padding-top:26px}
+#gate img{width:96px;height:96px;margin-bottom:20px}
 #gate h1{font-family:Georgia,serif;font-weight:400;font-size:38px;line-height:1.05;margin:0 0 8px}
-#gate h1 em{font-style:italic;color:var(--accent)}
-#gate input{text-align:left;text-transform:uppercase;letter-spacing:.3em;margin:18px 0;font-size:18px}
+#gate h1 em{font-style:italic;color:#D46A76}
+#gate input{color:var(--paper);border-bottom-color:var(--paper);text-align:left;text-transform:uppercase;letter-spacing:.3em;margin:18px 0;font-size:18px}
 .error{color:var(--accent);min-height:22px;font-style:italic;font-family:Georgia,serif}
 .routing{display:flex;align-items:flex-start;margin:18px 0 6px}
 .stop{flex:1;text-align:center;position:relative;padding-top:20px;font-family:Georgia,serif;font-style:italic;font-size:16px;color:var(--muted)}
@@ -111,8 +111,12 @@ nav button.active{color:var(--accent);border-top-color:var(--accent);font-family
 .row.me{background:var(--paper2);box-shadow:inset 3px 0 0 var(--accent);padding-left:12px;padding-right:8px}
 a{color:var(--accent)}
 @media(min-width:700px){main{padding-top:16px}.card h2{font-size:30px}}
+
+#gate button{background:var(--accent);border-color:var(--accent);color:#fff}
+#userChip{margin-left:auto;background:transparent;color:var(--paper);border-color:#8A7B66;min-height:44px;padding:10px 14px;font-size:13px;white-space:nowrap}
+#userChip:active{background:var(--accent);border-color:var(--accent)}
 </style></head><body>
-<div id="gate"><div class="box"><img src="icon.svg" alt="DLD"><h1>Tournée <em>Europe</em><br>2027</h1><p>Entrez le code de la compagnie.</p><input id="code" autocomplete="off" placeholder="Code"><button id="unlock" style="width:100%">Ouvrir le tour book</button><p class="error" id="gateError"></p><p style="color:#71665A;font-size:13px">Code prototype : simple barrière de dissuasion, pas une sécurité réelle. Ne pas y mettre d'informations sensibles sans hébergement privé.</p></div></div>
+<div id="gate"><div class="box"><img src="icon.svg" alt="DLD"><h1>Tournée <em>Europe</em><br>2027</h1><p>Entrez le code de la compagnie.</p><input id="code" autocomplete="off" placeholder="Code"><button id="unlock" style="width:100%">Ouvrir le tour book</button><p class="error" id="gateError"></p><p style="color:#B8AA94;font-size:13px">Code prototype : simple barrière de dissuasion, pas une sécurité réelle. Ne pas y mettre d'informations sensibles sans hébergement privé.</p></div></div>
 <header><img src="icon.svg" alt="Daniel Léveillé Danse"><div><h1>Daniel Léveillé <em>Danse</em></h1><p>Chansons — Tournée Europe · 3 au 19 mars 2027</p></div><button id="userChip">Qui suis-je ?</button></header>
 <div id="picker" class="hidden"></div>
 <main id="app"></main>
