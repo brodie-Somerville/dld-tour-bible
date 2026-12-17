@@ -41,7 +41,7 @@ function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt
 function rows(t){return (DATA[t]||[]).slice(1).filter(r=>r.some(c=>c))}
 function me(){return rows("Personnel").find(r=>r[0]===meName)}
 function fmt(iso){return new Date(iso+"T12:00:00").toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"})}
-async function fetchTab(tab){const r=await fetch(`https://docs.google.com/spreadsheets/d/${SID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tab)}`);if(!r.ok)throw 0;const t=await r.text();const j=JSON.parse(t.substring(t.indexOf("{"),t.lastIndexOf("}")+1));return j.table.rows.map(row=>row.c.map(c=>c?(c.f||c.v||""):""))}
+async function fetchTab(tab){const r=await fetch(`https://docs.google.com/spreadsheets/d/${SID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tab)}`);if(!r.ok)throw 0;const t=await r.text();const j=JSON.parse(t.substring(t.indexOf("{"),t.lastIndexOf("}")+1));return [j.table.cols.map(c=>c.label||""),...j.table.rows.map(row=>row.c.map(c=>c?(c.f||c.v||""):""))]}
 async function load(){try{const tabs=["Tournée","Personnel","Villes","Jours","Horaire","Hébergement","Déplacements","Documents"];const o={};for(const t of tabs)o[t]=await fetchTab(t);DATA=o;document.getElementById("banner").innerHTML='<div class="banner">✓ Version test alimentée en direct par la feuille de calcul.</div>'}catch(e){document.getElementById("banner").innerHTML='<div class="banner">⚠ Feuille non lisible — copie figée affichée.</div>'}render()}
 let wxCache={};
 function geoFor(city){const r=(DATA["Villes"]||[]).find(x=>x[0]===city);if(r){const lat=parseFloat(String(r[8]??"").replace(",",".")),lon=parseFloat(String(r[9]??"").replace(",","."));if(isFinite(lat)&&isFinite(lon))return{lat,lon}}return GEO[city]}
@@ -57,11 +57,11 @@ function render(){
  document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{view=b.dataset.tab;render();window.scrollTo(0,0)});
  const p=me();document.getElementById("userChip").textContent=p?p[0].split(" ")[0]+" · G"+p[2]:meName==="ALL"?"Vue complète":"Qui suis-je ?";
  const t=Object.fromEntries(rows("Tournée").map(r=>[r[0],r[1]]));
- if(t["Nom de la tournée"])document.getElementById("subtitle").textContent=(t["Production"]||"")+" · "+t["Nom de la tournée"];
+ if(t["Nom de la tournée"]){document.getElementById("subtitle").textContent=[t["Production"],t["Nom de la tournée"]].filter(Boolean).join(" · ");document.title="DLD — "+t["Nom de la tournée"]+" (test feuille)"}
  const days=rows("Jours"),el=document.getElementById("app"),today=new Date().toISOString().slice(0,10);
  if(dayIdx===null){const i=days.findIndex(d=>d[0]===today);dayIdx=i>=0?i:0}
  if(view==="today"){
-  const start=days[0]?.[0],end=days[days.length-1]?.[0];
+  const start=t["Date début"]||days[0]?.[0],end=t["Date fin"]||days[days.length-1]?.[0];
   const cur=days.find(d=>d[0]===today);
   let h="";
   if(today<start){const n=Math.ceil((new Date(start)-new Date(today))/864e5);h=`<div class="card"><div class="big">Départ dans <em>${n} jour${n>1?"s":""}</em></div><p>${esc(fmt(start))} — ${esc(days[0][3])}</p></div>`}
@@ -85,7 +85,7 @@ function render(){
   weather(d[1],d[0],"wxDay");
  }else if(view==="decouvrir"){
   el.innerHTML=rows("Villes").map((r,i)=>`<div class="card"><h2>${esc(r[0])}, ${esc(r[1])}</h2><p class="muted">${esc(r[2])} → ${esc(r[3])}</p><div class="row"><span>Salle</span><span><b>${esc(r[4])}</b><br><span class="muted">${esc(r[5]||"")}</span></span></div><div class="row"><span>Hôtel</span><span><b>${esc(r[6])}</b><br><span class="muted">${esc(r[7]||"")}</span></span></div><h3>Météo</h3><div id="wx${i}">Chargement…</div></div>`).join("");
-  rows("Villes").forEach((r,i)=>weather(r[0],today>="2027-03-04"&&today<="2027-03-19"?today:r[2],"wx"+i));
+  rows("Villes").forEach((r,i)=>weather(r[0],today>=(t["Date début"]||"")&&today<=(t["Date fin"]||"9999")?today:r[2],"wx"+i));
  }else if(view==="people"){
   const groups=[["1","Groupe 1 — Vicence–Charleroi"],["2","Groupe 2 — Luxembourg"],["3","Groupe 3 — toute la tournée"]];
   el.innerHTML=`<div class="card"><h2>Personnel</h2><p class="muted">${p?"Vous : "+esc(p[0])+" · "+esc(p[1])+" · Groupe "+esc(p[2]):meName==="ALL"?"Vue complète":"Choisissez « Qui suis-je ? » en haut pour filtrer."}</p></div>`+
